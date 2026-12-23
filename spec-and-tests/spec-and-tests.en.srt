@@ -104,7 +104,7 @@ and where the flow continues after them.
 
 27
 00:02:02,124 --> 00:02:06,756
-This is the flow that the fragments in a feature file cannot express.
+This is the flow that the fragments in a Gherkin file cannot express.
 
 28
 00:02:07,156 --> 00:02:10,012

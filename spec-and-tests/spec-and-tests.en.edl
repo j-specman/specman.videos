@@ -35,7 +35,7 @@ tail 0.1
 112.95 115.8 1   | and where the flow continues after them.
 highlight 40  527 356 124 0.4 2.7
 tail 0.1
-118   119.3 1    | This is the flow that the fragments in a feature file cannot express.
+118   119.3 1    | This is the flow that the fragments in a Gherkin file cannot express.
 
 # 6 What the rule aims at: fast scroll to the domain model, then stay there
 119.5 127.5 2.7  | Now back to what the rule aims at.
