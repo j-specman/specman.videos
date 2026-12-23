@@ -3,17 +3,15 @@
 EDL line:  start end speed [| narration]   (seconds in the source video, '#' starts a comment)
            after a segment: highlight x y w h from to | trim (cut breath noise around the voice) | tail seconds (silence after the voice) | rate +15% (edge-tts voice speed; ElevenLabs: factor like 0.85)
            title rows may mark words with *asterisks*: drawn bold, coloured and underlined
-Usage:     python build.py spec-and-tests        (English, reads spec-and-tests/spec-and-tests.en.edl and spec-and-tests/spec-and-tests.mp4)
-           python build.py spec-and-tests de     (German, reads spec-and-tests/spec-and-tests.de.edl, same source video)
+Usage:     python tools/build.py spec-and-tests        (English, reads spec-and-tests/spec-and-tests.en.edl and spec-and-tests/spec-and-tests.mp4)
+           python tools/build.py spec-and-tests de     (German, reads spec-and-tests/spec-and-tests.de.edl, same source video)
            Every clip lives in its own folder named like the clip; the TTS cache work/ is shared.
 """
 import asyncio
-import glob
 import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tkinter
@@ -22,6 +20,8 @@ import urllib.error
 import urllib.request
 
 import edge_tts
+
+from media import FFMPEG, FONT, FONT_BOLD, media_duration, video_size
 
 ELEVENLABS_PREFIX = "elevenlabs:"
 ELEVENLABS_MODEL = "eleven_multilingual_v2"
@@ -34,8 +34,6 @@ TRIM_START_THRESHOLD = "-26dB"
 TRIM_END_THRESHOLD = "-33dB"
 TRIM_START_KEEP = 0.03
 TRIM_END_KEEP = 0.05
-FONT = "C\\:/Windows/Fonts/arial.ttf"
-FONT_BOLD = "C\\:/Windows/Fonts/arialbd.ttf"
 TITLE_ACCENT = "0xffd166"
 UNDERLINE_THICKNESS = 5
 UNDERLINE_GAP = 7
@@ -46,7 +44,8 @@ SUBTITLE_BAR_HEIGHT = 90
 HIGHLIGHT_COLOR = "red@0.9"
 HIGHLIGHT_THICKNESS = 4
 HIGHLIGHT_PERIOD = 0.6
-WORK_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "work")
+REPOSITORY_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORK_DIR = os.path.join(REPOSITORY_ROOT, "work")
 SPOKEN_VARIANT = re.compile(r"\{([^|}]*)\|([^}]*)\}")
 EMPHASIS_MARK = re.compile(r"\*([^*]+)\*")
 CUE_BREAK = "//"
@@ -87,21 +86,6 @@ class Segment:
         return self.length() - self.sped_duration()
 
 
-def find_tool(name):
-    found = shutil.which(name)
-    if found:
-        return found
-    pattern = os.path.join(os.environ["LOCALAPPDATA"], "Microsoft", "WinGet", "Packages", "Gyan.FFmpeg*", "*", "bin", name + ".exe")
-    matches = glob.glob(pattern)
-    if not matches:
-        sys.exit(name + " not found")
-    return matches[0]
-
-
-FFMPEG = find_tool("ffmpeg")
-FFPROBE = find_tool("ffprobe")
-
-
 def parse_edl(path):
     segments = []
     bar_height = SUBTITLE_BAR_HEIGHT
@@ -128,21 +112,6 @@ def parse_edl(path):
                 start, end, speed = (float(part) for part in head.split())
                 segments.append(Segment(start, end, speed, narration.strip()))
     return segments, bar_height
-
-
-def video_size(path):
-    output = subprocess.run(
-        [FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", path],
-        capture_output=True, text=True, check=True).stdout
-    width, height = output.strip().split(",")
-    return int(width), int(height)
-
-
-def media_duration(path):
-    output = subprocess.run(
-        [FFPROBE, "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", path],
-        capture_output=True, text=True, check=True).stdout
-    return float(output)
 
 
 def elevenlabs_payload(text, speed):
@@ -398,7 +367,7 @@ def print_plan(segments):
 
 def main():
     name = os.path.basename(os.path.normpath(sys.argv[1]))
-    os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), name))
+    os.chdir(os.path.join(REPOSITORY_ROOT, name))
     language = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_LANGUAGE
     variant = name + "." + language
     segments, bar_height = parse_edl(variant + ".edl")
@@ -410,4 +379,5 @@ def main():
     print("%s-final.mp4: %.1f s (source %.1f s)" % (variant, total, media_duration(name + ".mp4")))
 
 
-main()
+if __name__ == "__main__":
+    main()

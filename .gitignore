@@ -6,6 +6,7 @@ work/*.trim.mp3
 work/*.filter
 work/*.txt
 work/*.part*
+work/sheets/
 
 # Specman working copies, the saved .nsd files are tracked
 *.nsd.wrk

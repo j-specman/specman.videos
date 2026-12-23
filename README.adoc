@@ -30,7 +30,7 @@ It has been changed on purpose, do not mix it up with the original.
 == Layout
 
 ----
-build.py                          the tool
+tools/                            build.py (the main tool), media.py and the analysis helpers
 work/                             shared cache of the generated voice-over (*.mp3)
 <clip>/
   <clip>.mp4                      silent screen recording, the source of the clip
@@ -49,7 +49,8 @@ With the cache, everything can be rebuilt without an account.
 * Python 3.10 or newer, including `tkinter` (part of the standard Windows installer)
 * The `edge-tts` package: `pip install edge-tts`
 * `ffmpeg` and `ffprobe` with the `libx264` and `subtitles` support, for example `winget install Gyan.FFmpeg`.
-`build.py` finds the WinGet installation by itself, otherwise ffmpeg must be on the `PATH`.
+`tools/build.py` finds the WinGet installation by itself, otherwise ffmpeg must be on the `PATH`.
+* `numpy` for `tools/cursor_track.py`: `pip install numpy`
 * For German voice-over that is not in the cache: an https://elevenlabs.io[ElevenLabs] API key in the file `.elevenlabs-key` in your user directory.
 The script never prints the key.
 
@@ -59,8 +60,8 @@ The tool only runs on Windows at the moment: titles and subtitles use the Arial 
 
 [source,shell]
 ----
-python build.py spec-and-tests        # English
-python build.py spec-and-tests de     # German
+python tools/build.py spec-and-tests        # English
+python tools/build.py spec-and-tests de     # German
 ----
 
 The script changes into the clip folder, reads `<clip>.<language>.edl`, generates (or takes from the cache) the voice-over of every segment, writes `<clip>.<language>.srt` and renders `<clip>.<language>-final.mp4`.
@@ -113,6 +114,14 @@ Without narration the segment is a pure cut.
 Inside a narration, `+{shown|spoken}+` shows one text in the subtitles and speaks another, for example `+{IntelliJ|Intelli-Jay}+`.
 `//` marks a subtitle break and is not spoken.
 
+== Tools
+
+* `tools/build.py` is the main tool, see <<Building a video>>. `tools/media.py` contains what the scripts share (finding ffmpeg, reading video properties).
+* `tools/contact_sheet.py <video> <start> <seconds> [--every 2] [--columns 6] [--crop-left 0.5]` makes one picture with many frames and their timestamps. It is the quickest way to understand a recording or to find a place in a finished clip.
+* `tools/cursor_track.py <video> <start> <seconds> [--crop x,y,w,h]` finds when and where the mouse pointer moves and rests in a recording, so that narration and highlights can be aligned with it.
+
+The folder `.claude/skills/video-clip` contains a skill for https://claude.com/claude-code[Claude Code] that describes the workflow and the traps for an AI agent who helps with a clip.
+
 == Voices
 
 * English: Microsoft Edge TTS voice `en-US-AriaNeural`, free.
@@ -128,7 +137,7 @@ Please mention that when you publish a video.
 . Record the screen silently and put the file as `<clip>/<clip>.mp4`.
 . Write `<clip>.en.edl`. The recording leads the story, the narration is written afterwards because the answers of an AI agent are not reproducible.
 . Build English until the cut is right.
-. Copy the file to `<clip>.de.edl`, translate the narration, build once with `python build.py <clip> de`.
+. Copy the file to `<clip>.de.edl`, translate the narration, build once with `python tools/build.py <clip> de`.
 
 Hints from the first clips:
 
