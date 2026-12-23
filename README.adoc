@@ -1,0 +1,137 @@
+= Specman videos
+:toc:
+:toclevels: 2
+
+Short demo videos for https://github.com/CodingLenni/specman[Specman], produced from a silent screen recording, an edit list and an AI voice-over.
+This repository contains everything needed to rebuild the videos and to change them later: the recordings, the edit lists, the subtitles and the build tool.
+The finished `*-final.mp4` files are not stored here, they are generated.
+
+== Clips
+
+[cols="2,5,1"]
+|===
+|Folder |Content |Length
+
+|`collaboration-with-claude`
+|Specman and Claude Code working on one specification in change mode.
+|about 2 min
+
+|`spec-and-tests`
+|"Tests from, not as, spec": why a test suite cannot replace a specification, shown with the vacation example UC-331 and Gherkin.
+|about 3 min
+|===
+
+Every clip exists in English (`.en`) and in German (`.de`).
+The picture is the same, only the voice-over, the subtitles and the title cards differ.
+
+The vacation example `uc331-video-*` (`.nsd`, `.feature`) is a variant of the UC-331 example from the Specman manual, adapted for the videos.
+It has been changed on purpose, do not mix it up with the original.
+
+== Layout
+
+----
+build.py                          the tool
+work/                             shared cache of the generated voice-over (*.mp3)
+<clip>/
+  <clip>.mp4                      silent screen recording, the source of the clip
+  <clip>.en.edl  <clip>.de.edl    edit lists (the "script" of each language)
+  <clip>.en.srt  <clip>.de.srt    generated subtitles
+  <clip>.en-final.mp4 ...         generated videos, not tracked in git
+uc331-video-*                     example specification and Gherkin files shown in the clips
+----
+
+The cache in `work/` is part of the repository on purpose.
+The English voice is free, but the German voice costs characters of an ElevenLabs quota, and the subtitle timing depends on the length of the generated audio.
+With the cache, everything can be rebuilt without an account.
+
+== Requirements
+
+* Python 3.10 or newer, including `tkinter` (part of the standard Windows installer)
+* The `edge-tts` package: `pip install edge-tts`
+* `ffmpeg` and `ffprobe` with the `libx264` and `subtitles` support, for example `winget install Gyan.FFmpeg`.
+`build.py` finds the WinGet installation by itself, otherwise ffmpeg must be on the `PATH`.
+* For German voice-over that is not in the cache: an https://elevenlabs.io[ElevenLabs] API key in the file `.elevenlabs-key` in your user directory.
+The script never prints the key.
+
+The tool only runs on Windows at the moment: titles and subtitles use the Arial fonts from `C:\Windows\Fonts`.
+
+== Building a video
+
+[source,shell]
+----
+python build.py spec-and-tests        # English
+python build.py spec-and-tests de     # German
+----
+
+The script changes into the clip folder, reads `<clip>.<language>.edl`, generates (or takes from the cache) the voice-over of every segment, writes `<clip>.<language>.srt` and renders `<clip>.<language>-final.mp4`.
+It also prints a plan table that maps the time in the finished video to the time range in the recording.
+That is the easiest way to find the place for a remark like "the pause at 1:06".
+
+== The edit list
+
+An edit list (`.edl`) is a text file.
+`#` starts a comment, empty lines are ignored.
+
+[source]
+----
+bar 0
+title Tests *from* specifications / vs. / Tests *as* specifications | Spoken text of the title card.
+0     8     0.8  | Spoken text of the segment 0 to 8 seconds, played at 80 % speed.
+highlight 134 266 138 26 0.2 3.2
+16    25    0.6  | Next segment.
+tail 0.9
+----
+
+[cols="2,5"]
+|===
+|Line |Meaning
+
+|`start end speed \| narration`
+|A segment of the recording (seconds), slowed down (`<1`) or sped up (`>1`).
+If the narration is longer than the picture, the last frame is held.
+Without narration the segment is a pure cut.
+
+|`title Row 1 / Row 2 / ... \| narration`
+|A title card. Words between `*asterisks*` are drawn bold, yellow and underlined.
+
+|`bar N`
+|Height of the black subtitle bar below the picture. `bar 0` if the recording has space for the subtitles.
+
+|`highlight x y w h from to`
+|After a segment: a blinking red frame (pixels of the recording, seconds from the start of the segment).
+
+|`tail seconds`
+|After a segment: pause after the voice (default 0.4).
+
+|`trim`
+|After a segment: cut breath noise before and after the voice. Useful for ElevenLabs.
+
+|`rate value`
+|After a segment: speaking speed. English: for example `+15%`. ElevenLabs: a factor like `0.9`.
+|===
+
+Inside a narration, `+{shown|spoken}+` shows one text in the subtitles and speaks another, for example `+{IntelliJ|Intelli-Jay}+`.
+`//` marks a subtitle break and is not spoken.
+
+== Voices
+
+* English: Microsoft Edge TTS voice `en-US-AriaNeural`, free.
+* German: ElevenLabs voice "Sarah" (`EXAVITQu4vr4xnSDxMaL`, model `eleven_multilingual_v2`).
+The free tier has 10,000 characters per month.
+Every change of a narration text generates the whole segment again, so collect the corrections first and rebuild once.
+
+The voice-overs of the videos are AI generated.
+Please mention that when you publish a video.
+
+== Producing a new clip
+
+. Record the screen silently and put the file as `<clip>/<clip>.mp4`.
+. Write `<clip>.en.edl`. The recording leads the story, the narration is written afterwards because the answers of an AI agent are not reproducible.
+. Build English until the cut is right.
+. Copy the file to `<clip>.de.edl`, translate the narration, build once with `python build.py <clip> de`.
+
+Hints from the first clips:
+
+* Keep clips short, user interfaces age fast.
+* For an argument-driven clip write the key sentences first and record one short scene per sentence, including the mouse movements.
+* A single emphasized word cannot be produced cleanly by the TTS services, rephrase the sentence instead.

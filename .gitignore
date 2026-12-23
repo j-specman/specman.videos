@@ -1,0 +1,17 @@
+# Rendered videos are reproducible from the recordings, the edit lists and the TTS cache (work/)
+*-final.mp4
+
+# Derived or scratch files inside the TTS cache
+work/*.trim.mp3
+work/*.filter
+work/*.txt
+work/*.part*
+
+# Specman working copies, the saved .nsd files are tracked
+*.nsd.wrk
+
+__pycache__/
+
+# IDE project files
+.idea/
+*.iml
