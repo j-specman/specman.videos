@@ -18,11 +18,11 @@ This skill is about how to work on a clip together with the user and which traps
 
 ## Workflow for a new clip
 
-. Find the story in the recording with contact sheets: `python tools/contact_sheet.py <clip>/<clip>.mp4 <start> <seconds> --every 3`, then look at the PNG in `work/sheets/`.
-. Write `<clip>.en.edl` (segments, speeds, title cards, highlights). Keep clips short. A segment can only be as short as its voice: if the voice is longer than the picture, the last frame is held.
-. If the mouse should point at things while the voice names them, find the rest positions with `python tools/cursor_track.py <video> <start> <seconds> --crop x,y,w,h`, cut the segments to start just before the pointer arrives, and set the `highlight` lines accordingly.
-. `python tools/build.py <clip>`; read the plan table and the `.srt`; adjust `highlight`, `tail`, speeds.
-. After approval: copy to `<clip>.de.edl`, translate, `python tools/build.py <clip> de`.
+1. Find the story in the recording with contact sheets: `python tools/contact_sheet.py <clip>/<clip>.mp4 <start> <seconds> --every 3`, then look at the PNG in `work/sheets/`.
+2. Write `<clip>.en.edl` (segments, speeds, title cards, highlights). Keep clips short. A segment can only be as short as its voice: if the voice is longer than the picture, the last frame is held.
+3. If the mouse should point at things while the voice names them, find the rest positions with `python tools/cursor_track.py <video> <start> <seconds> --crop x,y,w,h`, cut the segments to start just before the pointer arrives, and set the `highlight` lines accordingly.
+4. `python tools/build.py <clip>`; read the plan table and the `.srt`; adjust `highlight`, `tail`, speeds.
+5. After approval: copy to `<clip>.de.edl`, translate, `python tools/build.py <clip> de`.
 
 For an argument-driven clip (not a plain "watch what happens" clip) write the key sentences first and record one short scene per sentence, including the mouse movements. That saves many rounds.
 
