@@ -26,6 +26,18 @@ This skill is about how to work on a clip together with the user and which traps
 
 For an argument-driven clip (not a plain "watch what happens" clip) write the key sentences first and record one short scene per sentence, including the mouse movements. That saves many rounds.
 
+## Review copies on the website
+
+New clips are not on YouTube yet. They are reviewed as plain MP4 files on the video page of the website (repository `specman.github.io`, a sibling folder of this repository). The user lets several reviewers watch them there and collects remarks. When a clip has stabilized it goes to YouTube and the copies are removed from the website repository.
+
+1. Copy `<clip>/<clip>.<lang>-final.mp4` to `assets/videos/<clip>.<lang>.mp4` of the website, for every language that exists.
+2. Poster per language, `assets/videos/<clip>.<lang>.jpg`: one meaningful frame (title card at 5 s, or the Specman picture), without the subtitle band at the bottom: `ffmpeg -ss <t> -i <video> -frames:v 1 -vf "crop=iw:ih*0.9:0:0,scale=720:-2" -q:v 3 <poster>`. Look at the poster before you keep it.
+3. Add a card to `videos.html`: copy an existing `video-card`, set `data-video="<clip>"`, title and one sentence in German and in English (the `lang` spans), duration in minutes. Nothing else needs to change, `assets/videos.js` derives posters and MP4 names from the clip name.
+4. After every rebuild of a clip that is already on the website, copy the MP4 again. Every copy stays in the git history, so do not copy intermediate versions, only those the reviewers should see.
+5. Do not push unasked. The site is published by the push (GitHub Pages), and browsers cache the pages for ten minutes, so a hard refresh shows the new state.
+
+Moving to YouTube later means: replace the MP4 links in `videos.js` by the YouTube URLs per clip and language, delete the MP4 copies and keep the posters.
+
 ## Writing narration
 
 * One idea per sentence, short sentences. Short sentences alone sound curt with the German voice, join them with a connector when it matters.
