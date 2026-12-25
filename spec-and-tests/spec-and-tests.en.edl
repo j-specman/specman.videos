@@ -11,6 +11,7 @@ title Tests *from* specifications / vs. / Tests *as* specifications | There is a
 8     16    1    | The employee enters the requested time period, and the system submits the request to the supervisor.
 highlight 134 266 138 26 0.2 3.2
 16    25    0.6  | In step three the system calculates the leave days needed: for every day of the period, it decides whether the day counts. Don't try to read it yet. It only shows that there is a business rule in here.
+highlight 168 146 220 50 3.6 9.0
 
 # 3 Only examples (IntelliJ only)
 32    42    0.45 | Now let's have a look at a few tests for that particular aspect of the use case. Here in {IntelliJ|Intelli J}, they are written in Gherkin, a plain-text language for tests. As the leading keyword of every test says, these are examples. Three examples that follow from the business rules of the use case. So here is my question: can you see the business rule?

@@ -11,6 +11,7 @@ title Tests *aus* Spezifikationen / vs. / Tests *als* Spezifikationen | Diese Be
 8     16    1    | Der gewünschte Zeitraum wird eingegeben, und das System reicht den Antrag beim Vorgesetzten ein.
 highlight 134 266 138 26 0.2 3.2
 16    25    0.6  | In Schritt drei berechnet das System die benötigten Urlaubstage: Für jeden Tag des Zeitraums entscheidet es, ob der Tag zählt. Das müssen wir jetzt noch nicht lesen. Es zeigt nur, dass hier eine Geschäftsregel steckt.
+highlight 168 146 220 50 3.8 7.5
 trim
 
 # 3 Only examples (IntelliJ only)
